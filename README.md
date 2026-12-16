@@ -27,7 +27,7 @@ Windows向けMobileGestalt plist編集・検証ツールです。
 
 配布パッケージにはGUI、plistサービス、USB端末情報読み取り、テスト、Windowsビルドスクリプト、GitHub Actions設定が含まれます。
 
-- [全ソースコード・設定・テスト（tar.xz）](./MobileGestalt-Studio-source.tar.xz)
+- [全ソースコード・設定・テスト（ZIP）](./MobileGestalt-Studio-source.zip)
 
 ## ライセンス
 
