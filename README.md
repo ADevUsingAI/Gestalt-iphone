@@ -1,21 +1,32 @@
 # MobileGestalt Studio
 
-Windows向けのplist編集ツールを開発するプロジェクトです。
+Windows向けMobileGestalt plist編集・検証ツールです。
 
-## 目標機能
+## 実装済みのソース機能
 
 - XML / Binary plistの読み込み・保存
-- Dictionary / Arrayのツリー表示と型を保った値編集
-- キー・値検索、項目追加・削除・名前変更
-- 読み込み時点と編集後の差分比較
-- 上書き保存前のバックアップと保存後検証
-- ペアリング済みiPhoneの基本情報取得（読み取り専用）
-- Windows単体EXEのビルド
+- Dictionary / Arrayのツリー編集
+- String / Integer / Real / Boolean / Data / Date / UIDの型付き編集
+- キー・値検索、追加、削除、辞書キー名変更
+- 読み込み時点との変更差分表示
+- 上書き前バックアップと一時ファイル経由の検証付き保存
+- pymobiledevice3によるiPhone基本情報の読み取り（読み取り専用）
+- pytestによるplistサービスの自動テスト
 
-## 重要な制限
+## 安全上の制限
 
-本プロジェクトは、iOS 27.3で未検証の復元処理や保護機構の回避を行いません。現段階でiPhone本体のMobileGestaltへ直接適用する機能はありません。PC上のplistファイルへの保存と、iPhone本体への反映は別の操作です。
+このアプリはPC上のplistファイルを編集します。iPhone本体のMobileGestaltへ直接注入・適用する機能は実装していません。USB機能も端末情報の読み取り専用です。iOS 27.3で未検証の復元処理や保護機構回避を実行しません。
 
-## 現在の状態
+## 現在の検証状況
 
-この初回コミットはプロジェクトの説明と安全上の対応範囲を定義するものです。アプリのソースコード、テスト、Windowsビルド成果物はまだこのリポジトリには登録されていません。
+- plistサービスのテスト: 7 tests passed（追加のsubtests 2件）
+- Windows EXE: Windows環境での実ビルド・実機動作確認は未実施
+- GitHub Actions: Windowsビルドワークフローを同梱したソース配布パッケージを作成済み
+
+## ソース構成
+
+配布パッケージにはGUI、plistサービス、USB端末情報読み取り、テスト、Windowsビルドスクリプト、GitHub Actions設定が含まれます。
+
+## ライセンス
+
+MIT
