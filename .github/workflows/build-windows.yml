@@ -18,26 +18,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source archive
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path unpacked, source | Out-Null
-          tar -xf MobileGestalt-Studio-source.tar.xz -C unpacked
-          $main = Get-ChildItem -Path unpacked -Filter main.py -Recurse -File | Select-Object -First 1
-          if (-not $main) {
-            throw "Source archive is invalid: main.py was not found."
-          }
-          $sourceRoot = $main.Directory.FullName
-          Copy-Item -Path (Join-Path $sourceRoot "*") -Destination source -Recurse -Force
-          if (-not (Test-Path "source/main.py")) {
-            throw "Source archive extraction did not produce source/main.py."
-          }
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
+
+      - name: Extract source archive
+        shell: pwsh
+        run: |
+          @'
+          import pathlib
+          import shutil
+          import tarfile
+
+          archive = pathlib.Path("MobileGestalt-Studio-source.tar.xz")
+          unpacked = pathlib.Path("unpacked")
+          source = pathlib.Path("source")
+          unpacked.mkdir(exist_ok=True)
+          source.mkdir(exist_ok=True)
+
+          try:
+              with tarfile.open(archive, mode="r:xz") as bundle:
+                  bundle.extractall(unpacked)
+          except Exception as exc:
+              raise SystemExit(f"Could not extract source archive: {exc}")
+
+          candidates = list(unpacked.rglob("main.py"))
+          if not candidates:
+              listing = [str(p.relative_to(unpacked)) for p in unpacked.rglob("*")][:80]
+              raise SystemExit("main.py not found in archive. Extracted entries: " + repr(listing))
+
+          project_root = candidates[0].parent
+          shutil.copytree(project_root, source, dirs_exist_ok=True)
+          if not (source / "mobilegestalt_studio" / "app.py").is_file():
+              raise SystemExit("Source archive is incomplete: mobilegestalt_studio/app.py is missing.")
+          print(f"Using source directory: {project_root}")
+          '@ | Set-Content -Path extract_source.py -Encoding utf8
+          python extract_source.py
 
       - name: Install dependencies
         shell: pwsh
