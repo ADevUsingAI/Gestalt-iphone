@@ -21,10 +21,16 @@ jobs:
       - name: Extract source archive
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path source | Out-Null
-          tar -xf MobileGestalt-Studio-source.tar.xz -C source
+          New-Item -ItemType Directory -Force -Path unpacked, source | Out-Null
+          tar -xf MobileGestalt-Studio-source.tar.xz -C unpacked
+          $main = Get-ChildItem -Path unpacked -Filter main.py -Recurse -File | Select-Object -First 1
+          if (-not $main) {
+            throw "Source archive is invalid: main.py was not found."
+          }
+          $sourceRoot = $main.Directory.FullName
+          Copy-Item -Path (Join-Path $sourceRoot "*") -Destination source -Recurse -Force
           if (-not (Test-Path "source/main.py")) {
-            throw "Source archive is invalid: main.py was not found at the archive root."
+            throw "Source archive extraction did not produce source/main.py."
           }
 
       - name: Set up Python
