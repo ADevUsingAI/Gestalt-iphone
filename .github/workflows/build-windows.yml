@@ -1,0 +1,62 @@
+name: Build MobileGestalt Studio for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MobileGestalt-Studio-source.tar.xz"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path source | Out-Null
+          tar -xf MobileGestalt-Studio-source.tar.xz -C source
+          if (-not (Test-Path "source/main.py")) {
+            throw "Source archive is invalid: main.py was not found at the archive root."
+          }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r source/requirements.txt pyinstaller
+
+      - name: Run unit tests
+        shell: pwsh
+        working-directory: source
+        run: python -m unittest discover -s tests -v
+
+      - name: Compile-check source
+        shell: pwsh
+        working-directory: source
+        run: python -m compileall -q main.py mobilegestalt_studio tests
+
+      - name: Build Windows executable
+        shell: pwsh
+        working-directory: source
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name MobileGestalt-Studio --collect-all pymobiledevice3 main.py
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobileGestalt-Studio-Windows
+          path: source/dist/MobileGestalt-Studio.exe
+          if-no-files-found: error
