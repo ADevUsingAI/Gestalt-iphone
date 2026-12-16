@@ -11,24 +11,33 @@ Windows向けMobileGestalt plist編集・検証ツールです。
 - 読み込み時点との変更差分表示
 - 上書き前バックアップと一時ファイル経由の検証付き保存
 - pymobiledevice3によるiPhone基本情報の読み取り（読み取り専用）
-- pytestによるplistサービスの自動テスト
+- plistサービスの自動テスト
+- GitHub ActionsによるWindows EXEビルド
 
 ## 安全上の制限
 
 このアプリはPC上のplistファイルを編集します。iPhone本体のMobileGestaltへ直接注入・適用する機能は実装していません。USB機能も端末情報の読み取り専用です。iOS 27.3で未検証の復元処理や保護機構回避を実行しません。
 
-## 現在の検証状況
+## 検証状況
 
-- plistサービスのテスト: 7 tests passed（追加のsubtests 2件）
-- Windows EXE: Windows環境での実ビルド・実機動作確認は未実施
-- GitHub Actions: Windowsビルドワークフローを同梱したソース配布パッケージを作成済み
+- plistサービスのテスト: 7 tests passed（追加subtests 2件）
+- Python compile check: 成功
+- Windows EXE: Windows環境での実ビルド・実機動作確認は未実施。Actionsワークフローで検証・生成します。
+- iPhone本体への書き込み: 未実装
 
-## ソース構成
+## ソースコード
 
-配布パッケージにはGUI、plistサービス、USB端末情報読み取り、テスト、Windowsビルドスクリプト、GitHub Actions設定が含まれます。
+全ソースコード、テスト、ビルド設定を含む配布パッケージです。
 
-- [全ソースコード・設定・テスト（tar.xz）](./MobileGestalt-Studio-source.tar.xz)
+- [MobileGestalt Studio source archive](./MobileGestalt-Studio-source.tar.xz)
+- [実装・検証状況](./IMPLEMENTATION_STATUS.md)
+
+## Windows版EXEの取得
+
+1. GitHubの **Actions** タブを開きます。
+2. **Build MobileGestalt Studio for Windows** を実行します（またはソース更新時の自動実行を待ちます）。
+3. 成功した実行の **Artifacts** から `MobileGestalt-Studio-Windows` をダウンロードします。
 
 ## ライセンス
 
-MIT
+MIT License。
